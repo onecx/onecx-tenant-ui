@@ -2,12 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { Location } from '@angular/common'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { ActivatedRoute } from '@angular/router'
 import { TranslateService } from '@ngx-translate/core'
 import { BehaviorSubject } from 'rxjs/internal/BehaviorSubject'
 
-import { AngularAcceleratorModule } from '@onecx/angular-accelerator'
 import { UserService } from '@onecx/angular-integration-interface'
 import { AppStateServiceMock, provideAppStateServiceMock } from '@onecx/angular-integration-interface/mocks'
 import { provideTranslateTestingService } from '@onecx/angular-testing'
@@ -17,20 +15,6 @@ import { Configuration, ImagesAPIService } from 'src/app/shared/generated'
 
 import { TenantDetailComponent } from './tenant-detail.component'
 import { TenantDetailViewModel, TenantDialogMode } from './tenant-detail.types'
-
-Object.defineProperty(window, 'matchMedia', {
-  writable: true,
-  value: jest.fn().mockImplementation((query) => ({
-    matches: false,
-    media: query,
-    onchange: null,
-    addListener: jest.fn(), // Deprecated
-    removeListener: jest.fn(), // Deprecated
-    addEventListener: jest.fn(),
-    removeEventListener: jest.fn(),
-    dispatchEvent: jest.fn()
-  }))
-})
 
 const originalCreateObjectURL = URL.createObjectURL
 beforeAll(() => {
@@ -75,9 +59,8 @@ describe('TenantDetailComponent', () => {
     langSubject = new BehaviorSubject<string>('en')
 
     await TestBed.configureTestingModule({
-      imports: [TenantDetailComponent, AngularAcceleratorModule, FormsModule, ReactiveFormsModule],
+      imports: [TenantDetailComponent],
       providers: [
-        FormBuilder,
         provideAppStateServiceMock(),
         provideHttpClient(),
         provideHttpClientTesting(),

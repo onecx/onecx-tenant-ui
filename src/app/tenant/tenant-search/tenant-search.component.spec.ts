@@ -7,7 +7,7 @@ import { ActivatedRoute } from '@angular/router'
 
 import { TranslateService } from '@ngx-translate/core'
 import { ofType } from '@ngrx/effects'
-import { Store, StoreModule } from '@ngrx/store'
+import { Store } from '@ngrx/store'
 import { MockStore, provideMockStore } from '@ngrx/store/testing'
 import { firstValueFrom, map, of } from 'rxjs'
 
@@ -38,27 +38,9 @@ describe('TenantSearchComponent', () => {
 
   const mockActivatedRoute = {}
 
-  beforeAll(() => {
-    jest.spyOn(globalThis, 'postMessage').mockImplementation(() => undefined)
-
-    Object.defineProperty(window, 'matchMedia', {
-      writable: true,
-      value: jest.fn().mockImplementation((query) => ({
-        matches: false,
-        media: query,
-        onchange: null,
-        addListener: jest.fn(), // Deprecated
-        removeListener: jest.fn(), // Deprecated
-        addEventListener: jest.fn(),
-        removeEventListener: jest.fn(),
-        dispatchEvent: jest.fn()
-      }))
-    })
-  })
-
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [TenantSearchComponent, StoreModule.forRoot({})],
+      imports: [TenantSearchComponent],
       providers: [
         DialogService,
         FormBuilder,

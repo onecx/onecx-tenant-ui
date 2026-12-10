@@ -30,8 +30,6 @@ describe('ImageContainerComponent', () => {
   beforeEach(waitForAsync(() => {
     mockAppStateService = new MockAppStateService()
 
-    jest.spyOn(globalThis, 'postMessage').mockImplementation(() => undefined)
-
     TestBed.configureTestingModule({
       imports: [ImageContainerComponent],
       providers: [
