@@ -3,7 +3,6 @@ import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed'
 import { FormBuilder } from '@angular/forms'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { ActivatedRoute } from '@angular/router'
 
 import { TranslateService } from '@ngx-translate/core'
@@ -65,7 +64,6 @@ describe('TenantSearchComponent', () => {
         FormBuilder,
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideNoopAnimations(),
         provideMockStore({ initialState: { tenant: { search: initialState } } }),
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
         provideAppStateServiceMock(),
