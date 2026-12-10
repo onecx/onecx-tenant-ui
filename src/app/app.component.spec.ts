@@ -1,22 +1,42 @@
-import { TestBed } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { TestBed } from '@angular/core/testing'
+import {
+  provideTranslateLoader,
+  provideTranslateService,
+  TranslateLoader,
+  TranslationObject
+} from '@ngx-translate/core'
 import { MessageService } from 'primeng/api'
+import { of } from 'rxjs'
 
 import { AppComponent } from './app.component'
+
+class TestTranslateLoader extends TranslateLoader {
+  private readonly translations: Record<string, TranslationObject> = {
+    de: require('../assets/i18n/de.json'),
+    en: require('../assets/i18n/en.json')
+  }
+
+  getTranslation(language: string) {
+    return of(this.translations[language] ?? {})
+  }
+}
 
 describe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        AppComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('./src/assets/i18n/de.json'),
-          en: require('./src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
-      providers: [provideHttpClient(), provideHttpClientTesting(), MessageService]
+      imports: [AppComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideTranslateService({
+          fallbackLang: 'en',
+          lang: 'en',
+          loader: provideTranslateLoader(TestTranslateLoader)
+        }),
+        MessageService
+      ]
     }).compileComponents()
   })
 

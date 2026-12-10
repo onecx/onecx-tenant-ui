@@ -1,4 +1,5 @@
 import { Type } from '@angular/core'
+import { TestBed } from '@angular/core/testing'
 import {
   ActivatedRoute,
   NavigationExtras,
@@ -8,6 +9,8 @@ import {
   RoutesRecognized
 } from '@angular/router'
 import { ROUTER_NAVIGATED, RouterNavigatedAction } from '@ngrx/router-store'
+import { Actions } from '@ngrx/effects'
+import { Store } from '@ngrx/store'
 import { MockStore, createMockStore } from '@ngrx/store/testing'
 import { ReplaySubject, firstValueFrom, of, throwError } from 'rxjs'
 import { hot } from 'jest-marbles'
@@ -119,17 +122,7 @@ describe('TenantSearchEffects:', () => {
 
   let effectsActions: ReplaySubject<any>
   const initEffects = () => {
-    return new TenantSearchEffects(
-      mockedDialogService as PortalDialogService,
-      effectsActions,
-      activatedRouteMock as ActivatedRoute,
-      mockedTenantService as TenantAPIService,
-      mockedRouter as any,
-      store,
-      mockedMessageService as PortalMessageService,
-      mockedImageService as ImagesAPIService,
-      mockedUserService as UserService
-    )
+    return TestBed.runInInjectionContext(() => new TenantSearchEffects())
   }
 
   beforeEach(() => {
@@ -137,6 +130,19 @@ describe('TenantSearchEffects:', () => {
     activatedRouteMock.queryParams = new ReplaySubject<any>(1)
     mockedRouter = new MockRouter(effectsActions)
     store = createMockStore({ initialState })
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: Actions, useValue: effectsActions },
+        { provide: ActivatedRoute, useValue: activatedRouteMock },
+        { provide: TenantAPIService, useValue: mockedTenantService },
+        { provide: Router, useValue: mockedRouter },
+        { provide: Store, useValue: store },
+        { provide: PortalMessageService, useValue: mockedMessageService },
+        { provide: PortalDialogService, useValue: mockedDialogService },
+        { provide: ImagesAPIService, useValue: mockedImageService },
+        { provide: UserService, useValue: mockedUserService }
+      ]
+    })
     jest.resetAllMocks()
     ;(mockedUserService.hasPermission as jest.Mock).mockResolvedValue(true)
   })

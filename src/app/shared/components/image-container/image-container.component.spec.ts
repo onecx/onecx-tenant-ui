@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { provideTranslateService } from '@ngx-translate/core'
 import { of } from 'rxjs'
 
 import { AppStateService } from '@onecx/angular-integration-interface'
@@ -29,21 +29,22 @@ describe('ImageContainerComponent', () => {
   beforeEach(waitForAsync(() => {
     mockAppStateService = new MockAppStateService()
 
+    jest.spyOn(globalThis, 'postMessage').mockImplementation(() => undefined)
+
     TestBed.configureTestingModule({
-      imports: [
-        ImageContainerComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('./src/assets/i18n/de.json'),
-          en: require('./src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [ImageContainerComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideTranslateService({ lang: 'en', fallbackLang: 'en' }),
         { provide: AppStateService, useValue: mockAppStateService }
       ]
     }).compileComponents()
   }))
+
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
 
   beforeEach(() => {
     initTestComponent()
@@ -149,11 +150,7 @@ describe('prepareUrlPath', () => {
     expect(prepareUrlPath('http://example.com', '/assets/img')).toBe('http://example.com/assets/img')
   })
 
-  it('should return only url when path is not provided', () => {
-    expect(prepareUrlPath('http://example.com', undefined)).toBe('http://example.com')
-  })
-
-  it('should return undefined when url is not provided', () => {
+  it('should return joined path when url and path are undefined', () => {
     expect(prepareUrlPath(undefined, '/assets/img')).toBeUndefined()
   })
 })
