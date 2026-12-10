@@ -1,10 +1,11 @@
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
-import { provideTranslateService } from '@ngx-translate/core'
+import { TranslateService } from '@ngx-translate/core'
 import { of } from 'rxjs'
 
 import { AppStateService } from '@onecx/angular-integration-interface'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 import { prepareUrlPath } from '../../utils/image.utils'
 import { ImageContainerComponent } from './image-container.component'
@@ -36,10 +37,16 @@ describe('ImageContainerComponent', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideTranslateService({ lang: 'en', fallbackLang: 'en' }),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         { provide: AppStateService, useValue: mockAppStateService }
       ]
     }).compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
   }))
 
   afterEach(() => {

@@ -4,35 +4,19 @@ import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { ActivatedRoute } from '@angular/router'
-import {
-  provideTranslateLoader,
-  provideTranslateService,
-  TranslateLoader,
-  TranslationObject
-} from '@ngx-translate/core'
-import { of } from 'rxjs/internal/observable/of'
+import { TranslateService } from '@ngx-translate/core'
+import { BehaviorSubject } from 'rxjs/internal/BehaviorSubject'
 
 import { AngularAcceleratorModule } from '@onecx/angular-accelerator'
-import { AppStateServiceMock, provideAppStateServiceMock } from '@onecx/angular-integration-interface/mocks'
 import { UserService } from '@onecx/angular-integration-interface'
+import { AppStateServiceMock, provideAppStateServiceMock } from '@onecx/angular-integration-interface/mocks'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 import { environment } from 'src/environments/environment'
 import { Configuration, ImagesAPIService } from 'src/app/shared/generated'
 
 import { TenantDetailComponent } from './tenant-detail.component'
 import { TenantDetailViewModel, TenantDialogMode } from './tenant-detail.types'
-import { BehaviorSubject } from 'rxjs/internal/BehaviorSubject'
-
-class TestTranslateLoader extends TranslateLoader {
-  private readonly translations: Record<string, TranslationObject> = {
-    de: require('../../../assets/i18n/de.json'),
-    en: require('../../../assets/i18n/en.json')
-  }
-
-  getTranslation(language: string) {
-    return of(this.translations[language] ?? {})
-  }
-}
 
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
@@ -94,19 +78,21 @@ describe('TenantDetailComponent', () => {
       imports: [TenantDetailComponent, AngularAcceleratorModule, FormsModule, ReactiveFormsModule],
       providers: [
         FormBuilder,
+        provideAppStateServiceMock(),
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideTranslateService({
-          fallbackLang: 'en',
-          lang: 'en',
-          loader: provideTranslateLoader(TestTranslateLoader)
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
         }),
-        provideAppStateServiceMock(),
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
         { provide: UserService, useValue: { lang$: langSubject } },
         { provide: ImagesAPIService, useValue: mockImageService }
       ]
     }).compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
 
     fixture = TestBed.createComponent(TenantDetailComponent)
     component = fixture.componentInstance

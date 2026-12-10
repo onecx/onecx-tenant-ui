@@ -1,27 +1,12 @@
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { TestBed } from '@angular/core/testing'
-import {
-  provideTranslateLoader,
-  provideTranslateService,
-  TranslateLoader,
-  TranslationObject
-} from '@ngx-translate/core'
+import { TranslateService } from '@ngx-translate/core'
 import { MessageService } from 'primeng/api'
-import { of } from 'rxjs'
+
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 import { AppComponent } from './app.component'
-
-class TestTranslateLoader extends TranslateLoader {
-  private readonly translations: Record<string, TranslationObject> = {
-    de: require('../assets/i18n/de.json'),
-    en: require('../assets/i18n/en.json')
-  }
-
-  getTranslation(language: string) {
-    return of(this.translations[language] ?? {})
-  }
-}
 
 describe('AppComponent', () => {
   beforeEach(async () => {
@@ -30,14 +15,16 @@ describe('AppComponent', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideTranslateService({
-          fallbackLang: 'en',
-          lang: 'en',
-          loader: provideTranslateLoader(TestTranslateLoader)
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
         }),
         MessageService
       ]
     }).compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
   })
 
   it('should create the app', () => {

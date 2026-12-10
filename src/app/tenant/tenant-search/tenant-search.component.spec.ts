@@ -5,8 +5,8 @@ import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed'
 import { FormBuilder } from '@angular/forms'
 import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { ActivatedRoute } from '@angular/router'
-import { TranslateService, provideTranslateService } from '@ngx-translate/core'
 
+import { TranslateService } from '@ngx-translate/core'
 import { ofType } from '@ngrx/effects'
 import { Store, StoreModule } from '@ngrx/store'
 import { MockStore, provideMockStore } from '@ngrx/store/testing'
@@ -16,9 +16,10 @@ import { DialogService } from 'primeng/dynamicdialog'
 import { PrimeIcons } from 'primeng/api'
 
 import { ColumnType, DataTableColumn } from '@onecx/angular-accelerator'
-import { PermissionService } from '@onecx/angular-utils'
 import { UserService } from '@onecx/angular-integration-interface'
 import { provideAppStateServiceMock } from '@onecx/angular-integration-interface/mocks'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
+import { PermissionService } from '@onecx/angular-utils'
 
 import { Tenant } from 'src/app/shared/generated'
 import { TenantSearchActions } from './tenant-search.actions'
@@ -75,18 +76,20 @@ describe('TenantSearchComponent', () => {
             getPermissions: () => of([])
           }
         },
-        provideTranslateService({ lang: 'en', fallbackLang: 'en' })
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        })
       ]
     }).compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
   }))
 
   beforeEach(async () => {
     const userService = TestBed.inject(UserService)
     userService.hasPermission = () => Promise.resolve(true)
-    const translateService = TestBed.inject(TranslateService)
-    translateService.setTranslation('de', require('../../../assets/i18n/de.json'))
-    translateService.setTranslation('en', require('../../../assets/i18n/en.json'))
-    translateService.use('en')
     fixture = TestBed.createComponent(TenantSearchComponent)
     component = fixture.componentInstance
     store = TestBed.inject(MockStore)
