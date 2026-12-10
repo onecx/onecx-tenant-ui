@@ -79,6 +79,7 @@
     "primeng": "^20.4.0",
     "rxjs": "~7.8.1",
     "tslib": "^2.8.1",
+    "zod": "^4.6.7",
     "zone.js": "0.15.1"
   },
   "devDependencies": {
@@ -123,14 +124,13 @@
     "jest-sonar-reporter": "^2.0.0",
     "js-yaml": "^4.3.1",
     "modify-source-webpack-plugin": "^4.1.0",
-    "ngx-translate-testing": "^7.0.0",
     "nx": "22.6.4",
     "prettier": "^3.5.3",
     "sonar-scanner": "^3.1.0",
     "ts-jest": "^29.2.5",
     "ts-node": "10.9.2",
     "typescript": "~5.9.3",
-    "typescript-eslint": "^8.75.0",
+    "typescript-eslint": "^8.33.1",
     "webpack": "5.112.0",
     "zone.js": "0.15.1"
   },
