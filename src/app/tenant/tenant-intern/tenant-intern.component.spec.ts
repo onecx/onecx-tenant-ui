@@ -1,6 +1,8 @@
 import { DatePipe } from '@angular/common'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { TranslateService } from '@ngx-translate/core'
+
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 import { TenantInternComponent } from './tenant-intern.component'
 
@@ -10,15 +12,17 @@ describe('TenantInternComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        TenantInternComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('./src/assets/i18n/de.json'),
-          en: require('./src/assets/i18n/en.json')
-        }).withDefaultLanguage('de')
-      ],
-      providers: []
+      imports: [TenantInternComponent],
+      providers: [
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        })
+      ]
     }).compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
 
     fixture = TestBed.createComponent(TenantInternComponent)
     component = fixture.componentInstance

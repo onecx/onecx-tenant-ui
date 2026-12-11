@@ -39,12 +39,9 @@
       @if (vm.extras.loading) {
         <ocx-loading-indicator></ocx-loading-indicator>
       } @else if (vm.extras.exceptionKey) {
-        <p-message
-          id="tm_search_message_error"
-          severity="error"
-          styleClass="m-3"
-          [text]="vm.extras.exceptionKey | translate"
-        ></p-message>
+        <p-message id="tm_search_message_error" severity="error" styleClass="m-3">{{
+          vm.extras.exceptionKey | translate
+        }}</p-message>
       } @else {
         <ocx-interactive-data-view
           id="tm_search_dataview"

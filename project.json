@@ -52,6 +52,7 @@
               "with": "src/environments/environment.prod.ts"
             }
           ],
+          "extractLicenses": false,
           "customWebpackConfig": {
             "path": "webpack.prod.config.js"
           }

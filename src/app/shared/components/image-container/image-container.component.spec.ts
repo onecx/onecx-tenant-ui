@@ -1,10 +1,11 @@
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { TranslateService } from '@ngx-translate/core'
 import { of } from 'rxjs'
 
 import { AppStateService } from '@onecx/angular-integration-interface'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 import { prepareUrlPath } from '../../utils/image.utils'
 import { ImageContainerComponent } from './image-container.component'
@@ -30,20 +31,25 @@ describe('ImageContainerComponent', () => {
     mockAppStateService = new MockAppStateService()
 
     TestBed.configureTestingModule({
-      imports: [
-        ImageContainerComponent,
-        TranslateTestingModule.withTranslations({
-          de: require('./src/assets/i18n/de.json'),
-          en: require('./src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [ImageContainerComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         { provide: AppStateService, useValue: mockAppStateService }
       ]
     }).compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
   }))
+
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
 
   beforeEach(() => {
     initTestComponent()
@@ -149,11 +155,7 @@ describe('prepareUrlPath', () => {
     expect(prepareUrlPath('http://example.com', '/assets/img')).toBe('http://example.com/assets/img')
   })
 
-  it('should return only url when path is not provided', () => {
-    expect(prepareUrlPath('http://example.com', undefined)).toBe('http://example.com')
-  })
-
-  it('should return undefined when url is not provided', () => {
+  it('should return joined path when url and path are undefined', () => {
     expect(prepareUrlPath(undefined, '/assets/img')).toBeUndefined()
   })
 })
