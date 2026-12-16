@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core'
+import { Component, EventEmitter, inject, Input, OnChanges, Output } from '@angular/core'
 import { map } from 'rxjs'
 
 import { AngularAcceleratorModule } from '@onecx/angular-accelerator'
@@ -37,9 +37,10 @@ export class ImageContainerComponent implements OnChanges {
   private urlType: 'ext-url' | 'bff-url' | 'def-url' = 'ext-url'
   private defaultImageUrl: string | undefined = undefined
   private readonly defaultLogoPath = environment.TENANT_IMAGE_PATH
+  private readonly appState = inject(AppStateService)
 
-  constructor(appState: AppStateService) {
-    appState.currentMfe$
+  constructor() {
+    this.appState.currentMfe$
       .pipe(map((mfe) => prepareUrlPath(mfe.remoteBaseUrl, this.defaultLogoPath)))
       .subscribe((data) => (this.defaultImageUrl = data))
   }

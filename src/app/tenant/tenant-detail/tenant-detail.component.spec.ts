@@ -2,34 +2,19 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { Location } from '@angular/common'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { ActivatedRoute } from '@angular/router'
-import { TranslateTestingModule } from 'ngx-translate-testing'
+import { TranslateService } from '@ngx-translate/core'
+import { BehaviorSubject } from 'rxjs/internal/BehaviorSubject'
 
-import { AngularAcceleratorModule } from '@onecx/angular-accelerator'
-import { AppStateServiceMock, provideAppStateServiceMock } from '@onecx/angular-integration-interface/mocks'
 import { UserService } from '@onecx/angular-integration-interface'
+import { AppStateServiceMock, provideAppStateServiceMock } from '@onecx/angular-integration-interface/mocks'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
 
 import { environment } from 'src/environments/environment'
 import { Configuration, ImagesAPIService } from 'src/app/shared/generated'
 
 import { TenantDetailComponent } from './tenant-detail.component'
 import { TenantDetailViewModel, TenantDialogMode } from './tenant-detail.types'
-import { BehaviorSubject } from 'rxjs/internal/BehaviorSubject'
-
-Object.defineProperty(window, 'matchMedia', {
-  writable: true,
-  value: jest.fn().mockImplementation((query) => ({
-    matches: false,
-    media: query,
-    onchange: null,
-    addListener: jest.fn(), // Deprecated
-    removeListener: jest.fn(), // Deprecated
-    addEventListener: jest.fn(),
-    removeEventListener: jest.fn(),
-    dispatchEvent: jest.fn()
-  }))
-})
 
 const originalCreateObjectURL = URL.createObjectURL
 beforeAll(() => {
@@ -74,26 +59,23 @@ describe('TenantDetailComponent', () => {
     langSubject = new BehaviorSubject<string>('en')
 
     await TestBed.configureTestingModule({
-      imports: [
-        TenantDetailComponent,
-        AngularAcceleratorModule,
-        FormsModule,
-        ReactiveFormsModule,
-        TranslateTestingModule.withTranslations({
-          de: require('./src/assets/i18n/de.json'),
-          en: require('./src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [TenantDetailComponent],
       providers: [
-        FormBuilder,
+        provideAppStateServiceMock(),
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideAppStateServiceMock(),
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        }),
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
         { provide: UserService, useValue: { lang$: langSubject } },
         { provide: ImagesAPIService, useValue: mockImageService }
       ]
     }).compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
 
     fixture = TestBed.createComponent(TenantDetailComponent)
     component = fixture.componentInstance

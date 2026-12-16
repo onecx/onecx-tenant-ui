@@ -1,8 +1,8 @@
 import { DoBootstrap, Injector, NgModule, inject, isDevMode, provideAppInitializer } from '@angular/core'
-import { HttpClient, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations'
 import { RouterModule, Router } from '@angular/router'
-import { MissingTranslationHandler, TranslateLoader, TranslateModule } from '@ngx-translate/core'
+import { provideMissingTranslationHandler, provideTranslateLoader, provideTranslateService } from '@ngx-translate/core'
 import { Actions, EffectsModule, EffectSources, EffectsRunner } from '@ngrx/effects'
 import { StoreRouterConnectingModule } from '@ngrx/router-store'
 import { StoreModule } from '@ngrx/store'
@@ -10,12 +10,12 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools'
 
 import { AngularAuthModule } from '@onecx/angular-auth'
 import {
-  createTranslateLoader,
   MultiLanguageMissingTranslationHandler,
+  OnecxTranslateLoader,
   providePermissionService,
-  provideThemeConfig,
   provideTranslationPathFromMeta
 } from '@onecx/angular-utils'
+import { provideThemeConfig } from '@onecx/angular-utils/theme/primeng'
 import { createAppEntrypoint, initializeRouter } from '@onecx/angular-webcomponents'
 import { AppStateService } from '@onecx/angular-integration-interface'
 import { AngularAcceleratorModule } from '@onecx/angular-accelerator'
@@ -39,18 +39,6 @@ effectProvidersForWorkaround.forEach((p) => (p.ɵprov.providedIn = null))
     AngularAuthModule,
     BrowserAnimationsModule,
     RouterModule.forRoot(routes),
-    TranslateModule.forRoot({
-      isolate: true,
-      loader: {
-        provide: TranslateLoader,
-        useFactory: createTranslateLoader,
-        deps: [HttpClient]
-      },
-      missingTranslationHandler: {
-        provide: MissingTranslationHandler,
-        useClass: MultiLanguageMissingTranslationHandler
-      }
-    }),
     StoreModule.forRoot(reducers, { metaReducers }),
     EffectsModule.forRoot(effectProvidersForWorkaround),
     StoreRouterConnectingModule.forRoot(),
@@ -66,6 +54,11 @@ effectProvidersForWorkaround.forEach((p) => (p.ɵprov.providedIn = null))
     { provide: Configuration, useFactory: apiConfigProvider, deps: [Injector] },
     provideAppInitializer(() => initializeRouter(inject(Router), inject(AppStateService))()),
     providePermissionService(),
+    provideTranslateService({
+      defaultLanguage: 'en',
+      loader: provideTranslateLoader(OnecxTranslateLoader),
+      missingTranslationHandler: provideMissingTranslationHandler(MultiLanguageMissingTranslationHandler)
+    }),
     provideHttpClient(withInterceptorsFromDi()),
     provideTranslationPathFromMeta(import.meta.url, 'assets/i18n/'),
     provideThemeConfig()

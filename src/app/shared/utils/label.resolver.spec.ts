@@ -2,6 +2,9 @@ import { TestBed } from '@angular/core/testing'
 import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router'
 import { TranslateService } from '@ngx-translate/core'
 import { of } from 'rxjs'
+
+import { provideTranslateTestingService } from '@onecx/angular-testing'
+
 import { LabelResolver } from './label.resolver'
 
 describe('LabelResolver', () => {
@@ -9,17 +12,20 @@ describe('LabelResolver', () => {
   let translateService: TranslateService
 
   beforeEach(() => {
-    const translateServiceMock = {
-      get: jest.fn(),
-      instant: jest.fn()
-    }
-
     TestBed.configureTestingModule({
-      providers: [LabelResolver, { provide: TranslateService, useValue: translateServiceMock }]
+      providers: [
+        LabelResolver,
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        })
+      ]
     })
 
-    resolver = TestBed.inject(LabelResolver)
     translateService = TestBed.inject(TranslateService)
+    translateService.setFallbackLang('en')
+    jest.spyOn(translateService, 'get')
+    resolver = TestBed.inject(LabelResolver)
   })
 
   it('should be created', () => {
@@ -33,7 +39,7 @@ describe('LabelResolver', () => {
 
     const state = {} as RouterStateSnapshot
 
-    jest.spyOn(translateService, 'get').mockReturnValue(of('Translated Breadcrumb'))
+    jest.mocked(translateService.get).mockReturnValue(of('Translated Breadcrumb'))
 
     const result = resolver.resolve(route, state)
 

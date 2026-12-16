@@ -1,4 +1,4 @@
-import { z, ZodTypeAny } from 'zod'
+import { z } from 'zod'
 
 import { TenantSearchCriteria as TenantSearchRequest } from 'src/app/shared/generated'
 
@@ -12,6 +12,6 @@ export const tenantSearchCriteriasSchema = z.object({
     .string()
     .transform((v) => (v ? Number(v) : undefined))
     .optional()
-} satisfies Partial<Record<keyof TenantSearchRequest, ZodTypeAny>>)
+} satisfies Partial<Record<keyof TenantSearchRequest, z.ZodType>>)
 
 export type TenantSearchCriteria = z.infer<typeof tenantSearchCriteriasSchema>

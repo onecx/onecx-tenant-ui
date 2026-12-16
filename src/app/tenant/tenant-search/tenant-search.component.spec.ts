@@ -3,23 +3,22 @@ import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed'
 import { FormBuilder } from '@angular/forms'
-import { provideNoopAnimations } from '@angular/platform-browser/animations'
 import { ActivatedRoute } from '@angular/router'
-import { TranslateService } from '@ngx-translate/core'
 
+import { TranslateService } from '@ngx-translate/core'
 import { ofType } from '@ngrx/effects'
-import { Store, StoreModule } from '@ngrx/store'
+import { Store } from '@ngrx/store'
 import { MockStore, provideMockStore } from '@ngrx/store/testing'
-import { TranslateTestingModule } from 'ngx-translate-testing'
 import { firstValueFrom, map, of } from 'rxjs'
 
 import { DialogService } from 'primeng/dynamicdialog'
 import { PrimeIcons } from 'primeng/api'
 
 import { ColumnType, DataTableColumn } from '@onecx/angular-accelerator'
-import { PermissionService } from '@onecx/angular-utils'
 import { UserService } from '@onecx/angular-integration-interface'
 import { provideAppStateServiceMock } from '@onecx/angular-integration-interface/mocks'
+import { provideTranslateTestingService } from '@onecx/angular-testing'
+import { PermissionService } from '@onecx/angular-utils'
 
 import { Tenant } from 'src/app/shared/generated'
 import { TenantSearchActions } from './tenant-search.actions'
@@ -39,38 +38,14 @@ describe('TenantSearchComponent', () => {
 
   const mockActivatedRoute = {}
 
-  beforeAll(() => {
-    Object.defineProperty(window, 'matchMedia', {
-      writable: true,
-      value: jest.fn().mockImplementation((query) => ({
-        matches: false,
-        media: query,
-        onchange: null,
-        addListener: jest.fn(), // Deprecated
-        removeListener: jest.fn(), // Deprecated
-        addEventListener: jest.fn(),
-        removeEventListener: jest.fn(),
-        dispatchEvent: jest.fn()
-      }))
-    })
-  })
-
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [
-        TenantSearchComponent,
-        StoreModule.forRoot({}),
-        TranslateTestingModule.withTranslations({
-          de: require('./src/assets/i18n/de.json'),
-          en: require('./src/assets/i18n/en.json')
-        }).withDefaultLanguage('en')
-      ],
+      imports: [TenantSearchComponent],
       providers: [
         DialogService,
         FormBuilder,
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideNoopAnimations(),
         provideMockStore({ initialState: { tenant: { search: initialState } } }),
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
         provideAppStateServiceMock(),
@@ -80,16 +55,21 @@ describe('TenantSearchComponent', () => {
             hasPermission: () => of(true),
             getPermissions: () => of([])
           }
-        }
+        },
+        provideTranslateTestingService({
+          de: require('src/assets/i18n/de.json'),
+          en: require('src/assets/i18n/en.json')
+        })
       ]
     }).compileComponents()
+
+    const translate = TestBed.inject(TranslateService)
+    translate.setFallbackLang('en')
   }))
 
   beforeEach(async () => {
     const userService = TestBed.inject(UserService)
     userService.hasPermission = () => Promise.resolve(true)
-    const translateService = TestBed.inject(TranslateService)
-    translateService.use('en')
     fixture = TestBed.createComponent(TenantSearchComponent)
     component = fixture.componentInstance
     store = TestBed.inject(MockStore)
@@ -408,8 +388,8 @@ describe('TenantSearchComponent', () => {
       columns: [],
       displayedColumns: [],
       results: [
-        { id: '1', orgId: 'org1', tenantId: 'tenant1', imagePath: '' },
-        { id: '2', orgId: 'org2', tenantId: 'tenant2', imagePath: '' }
+        { id: '1', orgId: 'tenant1', tenantId: 'tenant1', imagePath: '' },
+        { id: '2', orgId: 'tenant2', tenantId: 'tenant2', imagePath: '' }
       ],
       searchCriteria: {},
       viewMode: 'basic',
@@ -429,8 +409,8 @@ describe('TenantSearchComponent', () => {
       columns: [],
       displayedColumns: [],
       results: [
-        { id: '1', orgId: 'org1', tenantId: 'tenant1', imagePath: '' },
-        { id: '2', orgId: 'org2', tenantId: 'tenant2', imagePath: '' }
+        { id: '1', orgId: 'tenant1', tenantId: 'tenant1', imagePath: '' },
+        { id: '2', orgId: 'tenant2', tenantId: 'tenant2', imagePath: '' }
       ],
       searchCriteria: {},
       viewMode: 'basic',
